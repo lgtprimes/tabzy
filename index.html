@@ -33,27 +33,32 @@
     <ul id="tabs2">
         <!-- Tabs -->
         <li>
-            <a href="#tab21">Tab 1</a>
+            <a href="#tabA">Tab A</a>
         </li>
         <li>
-            <a href="#tab22">Tab 2</a>
+            <a href="#tabB">Tab B</a>
         </li>
         <li>
-            <a href="#tab23">Tab 3</a>
+            <a href="#tabC">Tab C</a>
         </li>
     </ul>
 
     <!-- Panel -->
     <div class="tab-panel">
-        <div id="tab21">Tab1 Content</div>
-        <div id="tab22">Tab2 Content</div>
-        <div id="tab23">Tab3 Content</div>
+        <div id="tabA">TabA Content</div>
+        <div id="tabB">TabB Content</div>
+        <div id="tabC">TabC Content</div>
     </div>
 
     <script src="./src/tabzy.js"></script>
     <script>
         const tabs = new Tabzy("#tabs", {
             remember: true,
+            onChange: (data) => {
+                //data.tab, data.panel
+                console.log(data);
+                
+            }
         });
 
         const tabs2 = new Tabzy("#tabs2", {

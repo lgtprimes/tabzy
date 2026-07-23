@@ -27,7 +27,10 @@ function Tabzy(selector, options = {}) {
     
     this.opt = Object.assign({
         remember: false,
+        onChange: null,
     }, options)
+
+    this.paramKey = selector.replace(/[^a-zA-Z0-9]/g, '');;
 
     this._originalHTML = this.container.innerHTML;
 
@@ -45,11 +48,13 @@ Tabzy.prototype._init = function() {
     //     tabToActivate = this.tabs[0];
     // }
 
-    const hash = location.hash
-    const tabToActivate = (this.opt.remember && hash && this.tabs.find(tab => tab.getAttribute("href") === hash)) || this.tabs[0];
+    const params = new URLSearchParams(location.search);
     
-
-    this._activateTab(tabToActivate);  
+    const tabSelector = params.get(this.paramKey);
+    const tab = (this.opt.remember && tabSelector && this.tabs.find(tab => tab.getAttribute("href").replace(/[^a-zA-Z0-9]/g, '') === tabSelector)) || this.tabs[0];
+    
+    this.currentTab = tab;
+    this._activateTab(tab, false);  
 
     this.tabs.forEach((tab) => {
         tab.onclick = (event) => this._handleTabClick(event, tab)
@@ -59,15 +64,21 @@ Tabzy.prototype._init = function() {
 
 Tabzy.prototype._handleTabClick = function(event, tab) {
     event.preventDefault();
-    this._activateTab(tab);
-
+    this._tryActivateTab(tab)
 }
 
-Tabzy.prototype._activateTab = function(tab) {
+Tabzy.prototype._tryActivateTab = function(tab) {
+    if(this.currentTab !== tab) {
+        this._activateTab(tab);
+        this.currentTab = tab;
+    }
+}
+
+Tabzy.prototype._activateTab = function(tab, triggerOnChange = true) {
     this.tabs.forEach(tab => {
         tab.closest("li").classList.remove("tabzy--active");
     })
-
+    
     tab.closest("li").classList.add("tabzy--active");
 
     this.panels.forEach((panel) => {
@@ -77,10 +88,18 @@ Tabzy.prototype._activateTab = function(tab) {
     const panelActive = document.querySelector(tab.getAttribute("href"));
     panelActive.hidden = false;
 
-    
-
     if(this.opt.remember) {
-        history.replaceState(null, null, tab.getAttribute("href"));
+        const params = new URLSearchParams(location.search)
+        const paramValue = tab.getAttribute("href").replace(/[^a-zA-Z0-9]/g, '');
+        params.set(this.paramKey, paramValue)
+        history.replaceState(null, null, `?${params}`);        
+    }
+
+    if(triggerOnChange && typeof this.opt.onChange === 'function') {
+        this.opt.onChange({
+            tab,
+            panel: panelActive
+        })
     }
 
 }
@@ -106,10 +125,9 @@ Tabzy.prototype.switch = function(input) {
         return;
     }
     
-    this._activateTab(tabToActivate);
+    this._tryActivateTab(tabToActivate)
 }
 
-// destroy,
 
 Tabzy.prototype.destroy = function() {
     this.container.innerHTML = this._originalHTML;
@@ -117,4 +135,5 @@ Tabzy.prototype.destroy = function() {
     this.container = null;
     this.tabs = null;
     this.panels = null;
+    this.currentTab = null;
 }
