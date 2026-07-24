@@ -12,59 +12,49 @@ function Tabzy(selector, options = {}) {
     }  
     console.log(this.tabs);
     
+    this.panels = this.getPanels();
 
-    this.panels = this.tabs.map((tab) => {
+    if(this.tabs.length !== this.panels.length) return;
+    
+    this.opt = Object.assign({
+        activeClassName: 'tabzy--active',
+        remember: false,
+        onChange: null,
+    }, options);
+
+    this._cleanRegex = /[^a-zA-Z0-9]/g
+    this.paramKey = selector.replace(this._cleanRegex, '');;
+    this._originalHTML = this.container.innerHTML;
+    this._init();
+    
+}
+
+Tabzy.prototype.getPanels = function() {
+    return this.tabs.map((tab) => {
         const panel = document.querySelector(tab.getAttribute("href"));
         if(!panel) {
             console.error(`
                 Tabzy: No panel found for selector '${tab.getAttribute("href")}'
-                `);
-            
+            `);
         }
         return panel;
     }).filter(Boolean);
-    if(this.tabs.length !== this.panels.length) return;
-    
-    this.opt = Object.assign({
-        remember: false,
-        onChange: null,
-    }, options)
-
-    this.paramKey = selector.replace(/[^a-zA-Z0-9]/g, '');;
-
-    this._originalHTML = this.container.innerHTML;
-
-    this._init();
-    
-    
 }
 
 Tabzy.prototype._init = function() {
-    // let tabToActivate = null;
-    // console.log(hash);
-    // if(hash) {
-    //     tabToActivate = this.tabs.find(tab => tab.getAttribute("href") === hash) || this.tabs[0];
-    // } else {
-    //     tabToActivate = this.tabs[0];
-    // }
-
     const params = new URLSearchParams(location.search);
-    
     const tabSelector = params.get(this.paramKey);
-    const tab = (this.opt.remember && tabSelector && this.tabs.find(tab => tab.getAttribute("href").replace(/[^a-zA-Z0-9]/g, '') === tabSelector)) || this.tabs[0];
+    const tab = (this.opt.remember && tabSelector && this.tabs.find(tab => tab.getAttribute("href").replace(this._cleanRegex, '') === tabSelector)) || this.tabs[0];
     
     this.currentTab = tab;
     this._activateTab(tab, false);  
 
     this.tabs.forEach((tab) => {
-        tab.onclick = (event) => this._handleTabClick(event, tab)
-    }) 
-
-}
-
-Tabzy.prototype._handleTabClick = function(event, tab) {
-    event.preventDefault();
-    this._tryActivateTab(tab)
+        tab.onclick = (event) => {
+            event.preventDefault();
+            this._tryActivateTab(tab)
+        }
+    })
 }
 
 Tabzy.prototype._tryActivateTab = function(tab) {
@@ -76,10 +66,10 @@ Tabzy.prototype._tryActivateTab = function(tab) {
 
 Tabzy.prototype._activateTab = function(tab, triggerOnChange = true) {
     this.tabs.forEach(tab => {
-        tab.closest("li").classList.remove("tabzy--active");
+        tab.closest("li").classList.remove(this.opt.activeClassName);
     })
     
-    tab.closest("li").classList.add("tabzy--active");
+    tab.closest("li").classList.add(this.opt.activeClassName);
 
     this.panels.forEach((panel) => {
         panel.hidden = true;
@@ -90,8 +80,7 @@ Tabzy.prototype._activateTab = function(tab, triggerOnChange = true) {
 
     if(this.opt.remember) {
         const params = new URLSearchParams(location.search)
-        const paramValue = tab.getAttribute("href").replace(/[^a-zA-Z0-9]/g, '');
-        params.set(this.paramKey, paramValue)
+        params.set(this.paramKey, tab.getAttribute("href").replace(this._cleanRegex, ''));
         history.replaceState(null, null, `?${params}`);        
     }
 
@@ -101,31 +90,22 @@ Tabzy.prototype._activateTab = function(tab, triggerOnChange = true) {
             panel: panelActive
         })
     }
-
 }
 
 
 Tabzy.prototype.switch = function(input) {
-    let tabToActivate = null;
+    const tab = typeof input === "string" 
+        ? this.tabs.find((tab) => tab.getAttribute("href") === input) 
+        : this.tabs.includes(input) 
+        ? input
+        : null 
 
-    console.log(input);
-    
-    if(typeof input === "string") {
-        tabToActivate = this.tabs.find((tab) => tab.getAttribute("href") === input);
-        if(!tabToActivate) {
-            console.error(`Tabzy: No panel found with ID '${input}`);
-            return
-        }
-    } else if(this.tabs.includes(input)) {
-        tabToActivate = input;
-    }
-
-    if(!tabToActivate) {
+    if(!tab) {
         console.error(`Tabzy: Invalid input '${input}'`);
         return;
     }
     
-    this._tryActivateTab(tabToActivate)
+    this._tryActivateTab(tab)
 }
 
 

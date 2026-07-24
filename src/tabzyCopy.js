@@ -40,19 +40,9 @@ function Tabzy(selector, options = {}) {
 }
 
 Tabzy.prototype._init = function() {
-    // let tabToActivate = null;
-    // console.log(hash);
-    // if(hash) {
-    //     tabToActivate = this.tabs.find(tab => tab.getAttribute("href") === hash) || this.tabs[0];
-    // } else {
-    //     tabToActivate = this.tabs[0];
-    // }
 
     const params = new URLSearchParams(location.search);
-    
     const tabSelector = params.get(this.paramKey);
-    
-
     const tabToActivate = (this.opt.remember && tabSelector && this.tabs.find(tab => tab.getAttribute("href").replace(/[^a-zA-Z0-9]/g, '') === tabSelector)) || this.tabs[0];
     
 
