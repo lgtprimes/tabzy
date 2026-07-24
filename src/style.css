@@ -1,0 +1,262 @@
+/* =========================
+   Global
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    background: #f5f7fb;
+    color: #1f2937;
+}
+
+
+
+/* =========================
+   Common Style
+========================= */
+
+.tab-panel {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    color: #374151;
+    line-height: 1.6;
+}
+
+
+.tab-panel div {
+    animation: fade .25s ease;
+}
+
+
+@keyframes fade {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+
+/* =========================
+   DEMO 1
+   Horizontal Tabs
+========================= */
+
+.demo1 {
+    width: 650px;
+    margin: 40px auto;
+}
+
+
+/* tabs */
+
+.demo1 #tabs {
+    display: flex;
+    gap: 8px;
+
+    list-style: none;
+    padding: 8px;
+    margin: 0;
+
+    background: white;
+    border-radius: 12px 12px 0 0;
+
+    box-shadow: 0 5px 20px rgba(0,0,0,.06);
+}
+
+
+.demo1 #tabs li {
+    position: relative;
+}
+
+
+.demo1 #tabs a {
+
+    display: block;
+
+    padding: 12px 25px;
+
+    color: #6b7280;
+    text-decoration: none;
+    font-weight: 600;
+
+    border-radius: 8px;
+
+    transition: .25s;
+}
+
+
+.demo1 #tabs a:hover {
+    background: #f1f5f9;
+    color: #111827;
+}
+
+
+
+/* Active */
+
+.demo1 #tabs .tabzy--active a {
+
+    background: linear-gradient(
+        135deg,
+        #2563eb,
+        #3b82f6
+    );
+
+    color: white;
+
+    box-shadow:
+        0 5px 15px rgba(37,99,235,.35);
+}
+
+
+
+/* panel */
+
+.demo1 .tab-panel {
+
+    margin-top: 0;
+
+    padding: 30px;
+
+    min-height: 180px;
+
+    border-radius: 0 0 12px 12px;
+}
+
+
+
+
+/* =========================
+   DEMO 2
+   Vertical Tabs
+========================= */
+
+
+.demo2 {
+
+    width:650px;
+
+    margin:60px auto;
+
+    display:flex;
+
+    gap:0;
+
+}
+
+
+
+/* left tabs */
+
+.demo2 #tabs2 {
+
+    width:170px;
+
+    list-style:none;
+
+    padding:10px;
+
+    margin:0;
+
+
+    background:white;
+
+    border-radius:12px 0 0 12px;
+
+    box-shadow:
+        -5px 0 20px rgba(0,0,0,.05);
+
+}
+
+
+.demo2 #tabs2 li {
+
+    margin-bottom:8px;
+
+}
+
+
+.demo2 #tabs2 a {
+
+
+    display:block;
+
+    padding:14px 18px;
+
+
+    text-decoration:none;
+
+    color:#6b7280;
+
+    font-weight:600;
+
+
+    border-radius:8px;
+
+
+    transition:.25s;
+
+}
+
+
+.demo2 #tabs2 a:hover {
+
+    background:#f1f5f9;
+
+    color:#111827;
+
+}
+
+
+
+/* Active */
+
+.demo2 #tabs2 .tabzy--active a {
+
+
+    background:linear-gradient(
+        135deg,
+        #7c3aed,
+        #a855f7
+    );
+
+
+    color:white;
+
+
+    box-shadow:
+        0 5px 15px rgba(124,58,237,.35);
+
+}
+
+
+
+/* content */
+
+.demo2 .tab-panel {
+
+
+    flex:1;
+
+
+    padding:30px;
+
+
+    min-height:240px;
+
+
+    border-radius:0 12px 12px 0;
+
+
+}
+

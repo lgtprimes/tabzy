@@ -59,8 +59,8 @@ Tabzy.prototype._init = function() {
 
 Tabzy.prototype._tryActivateTab = function(tab) {
     if(this.currentTab !== tab) {
-        this._activateTab(tab);
         this.currentTab = tab;
+        this._activateTab(tab);
     }
 }
 
@@ -92,7 +92,6 @@ Tabzy.prototype._activateTab = function(tab, triggerOnChange = true, updateURL =
     }
 }
 
-
 Tabzy.prototype.switch = function(input) {
     const tab = typeof input === "string" 
         ? this.tabs.find((tab) => tab.getAttribute("href") === input) 
@@ -107,7 +106,6 @@ Tabzy.prototype.switch = function(input) {
     
     this._tryActivateTab(tab)
 }
-
 
 Tabzy.prototype.destroy = function() {
     this.container.innerHTML = this._originalHTML;
